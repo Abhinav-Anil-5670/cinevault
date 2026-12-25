@@ -62,3 +62,4 @@ It uses the [TMDb API](https://www.themoviedb.org/documentation/api) to fetch re
 ## License
 This project is for educational purposes only.
 All data is provided by [TMDb](https://www.themoviedb.org/).
+
