@@ -1,46 +1,102 @@
-import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 
-const SideNav = () => {
-  const [isOpen, setIsOpen] = useState(false)
+const feeds = [
+  ["Trending", "/trending", "ri-fire-line"],
+  ["Popular", "/popular", "ri-bard-line"],
+  ["Movies", "/movie", "ri-movie-line"],
+  ["TV Shows", "/tvshows", "ri-tv-2-line"],
+  ["People", "/people", "ri-team-fill"],
+];
+
+function Navigation({ close }) {
+  return (
+    <>
+      <Link to="/" onClick={close} className="inline-flex min-h-11 items-center gap-2 rounded text-xl font-bold text-white xl:text-2xl">
+        <img src="/tv-fill.svg" width="24" height="24" alt="" />
+        CineVault
+      </Link>
+      <nav aria-label="New feeds" className="mt-7 space-y-2 sm:mt-9">
+        <p className="mb-3 text-lg font-semibold text-white">New Feeds</p>
+        {feeds.map(([label, path, icon]) => (
+          <NavLink
+            key={path}
+            to={path}
+            onClick={close}
+            className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-base text-zinc-300 transition-colors hover:bg-accent hover:text-white xl:px-4 xl:text-lg"
+          >
+            <i className={icon} aria-hidden="true" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+export default function SideNav({ mobile = false }) {
+  const dialog = useRef(null);
+  const trigger = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (window.innerWidth >= 1024) { 
-      setIsOpen(false)
-    }
-  }, [])
+    if (!mobile) return;
+
+    const breakpoint = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (breakpoint.matches) dialog.current?.close();
+    };
+    breakpoint.addEventListener("change", closeOnDesktop);
+    return () => breakpoint.removeEventListener("change", closeOnDesktop);
+  }, [mobile]);
+
+  if (!mobile) {
+    return (
+      <aside className="sticky top-0 hidden h-dvh overflow-auto border-r border-white/15 px-5 py-7 lg:block xl:px-8">
+        <Navigation />
+      </aside>
+    );
+  }
+
+  const close = () => dialog.current?.close();
 
   return (
     <>
-      
-      <button 
-        className="absolute top-4 left-4 z-50 lg:hidden text-white text-3xl"
-        onClick={() => setIsOpen(!isOpen)}
+      <button
+        ref={trigger}
+        type="button"
+        aria-label="Open navigation"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls="mobile-navigation"
+        className="icon-button -ml-1 lg:hidden"
+        onClick={() => {
+          dialog.current.showModal();
+          setIsOpen(true);
+        }}
       >
-        <i className={isOpen ? "ri-close-line" : "ri-menu-line"}></i>
+        <i className="ri-menu-line text-2xl" aria-hidden="true" />
       </button>
-
-      
-      <div className={`fixed lg:static top-0 left-0 h-full border-r-2 border-zinc-200 p-10 bg-[#1F1E24] transition-transform duration-300 z-40 
-        ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 w-[70%] sm:w-[50%] lg:w-[20%]`}>
-        
-        
-        <h1 className='text-2xl text-[white] font-bold'>
-          <i className="text-[#6556CD] ri-tv-fill mr-2"></i>
-          <span>CineVault</span>
-        </h1>
-        <nav className='flex flex-col text-zinc-400 text-xl gap-3'>
-          <h1 className='text-white font-semibold text-xl mt-10 mb-5'>New Feeds</h1>
-          <Link to='/trending' className='hover:bg-[#6556CD] hover:text-white rounded-lg duration-300 p-5'><i className="ri-fire-line"></i> Trending</Link>
-          <Link to='popular' className='hover:bg-[#6556CD] hover:text-white rounded-lg duration-300 p-5'><i className="ri-bard-line"></i> Popular</Link>
-          <Link to='movie' className='hover:bg-[#6556CD] hover:text-white rounded-lg duration-300 p-5'><i className="ri-movie-line"></i> Movies</Link>
-          <Link to='/tvshows' className='hover:bg-[#6556CD] hover:text-white rounded-lg duration-300 p-5'><i className="ri-tv-2-line"></i> Tv Shows</Link>
-          <Link to='/people' className='hover:bg-[#6556CD] hover:text-white rounded-lg duration-300 p-5'><i className="ri-team-fill"></i> People</Link>
-        </nav>
-        
-      </div>
+      <dialog
+        ref={dialog}
+        id="mobile-navigation"
+        aria-label="CineVault navigation"
+        onClose={() => {
+          setIsOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+        className="fixed left-0 top-0 m-0 h-dvh max-h-dvh w-[min(85vw,20rem)] max-w-none bg-vault p-0 text-white backdrop:bg-black/65"
+      >
+        <div className="relative min-h-full p-5 pt-16 sm:p-7 sm:pt-16">
+          <button type="button" className="icon-button absolute right-3 top-3" onClick={close} aria-label="Close navigation">
+            <i className="ri-close-line text-2xl" aria-hidden="true" />
+          </button>
+          <Navigation close={close} />
+        </div>
+      </dialog>
     </>
-  )
+  );
 }
-
-export default SideNav

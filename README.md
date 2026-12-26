@@ -12,7 +12,7 @@ It uses the [TMDb API](https://www.themoviedb.org/documentation/api) to fetch re
   - Trending section with a **drop-down menu** to filter between movies and shows.
   - Popular section highlighting widely liked titles.
   - Dedicated detail pages for each movie and TV show.
-  - Watch trailers on a separate page with a single click.
+  - Open available trailers on YouTube from movie and TV details.
   - External links available for **IMDb**, **Wikidata**, and the movie/TV show’s **official website**. 
 
 - **Celebrities**
@@ -35,28 +35,33 @@ It uses the [TMDb API](https://www.themoviedb.org/documentation/api) to fetch re
 - **API:** TMDb API
 - **Styling:** TailwindCSS
 
-⚠️ **Note:** This project is currently **not responsive**.
+The interface adapts from two-column mobile grids to wider desktop layouts, with a mobile navigation drawer and scrollable title carousels.
 
 ---
 
 ## Installation & Setup
 
-1. Clone the repository:
+1. Clone the repository and enter the project directory.
    ```bash
    git clone https://github.com/Abhinav-Anil-5670/cinevault
-   
-2. Install dependencies:
+   cd cinevault
+   ```
+2. Install dependencies.
    ```bash
    npm install
-3. Create a .env file in the project root and add your TMDb API authorization key:
-   ```bash
-   VITE_AUTHORIZATION=""
-4. Run the project:
+   ```
+3. Copy the **API Key** from your [TMDB API settings](https://www.themoviedb.org/settings/api) into an ignored `.env.local` file in the project root.
+   ```dotenv
+   TMDB_API_KEY=your_tmdb_api_key
+   ```
+4. Start the dev server. Restart it after changing `.env.local`.
    ```bash
    npm run dev
+   ```
+
+The API key stays on the Vite server during development and preview. A static production deployment needs a server-side route at `/api/tmdb` to forward requests to TMDB. The app also supports the existing `VITE_AUTHORIZATION` read access token configuration. Vite exposes that variable to the browser. [Vite environment variable documentation](https://vite.dev/guide/env-and-mode.html#env-variables)
 
 ## Future Improvements
-- Add responsiveness for mobile/tablet devices.
 - Improved trailer playback experience.
 
 ## License

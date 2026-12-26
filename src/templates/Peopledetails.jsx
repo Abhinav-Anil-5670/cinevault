@@ -1,153 +1,110 @@
-import React, { useEffect, useState } from "react";
-import { asyncloadpeople, removepeople } from "../store/actions/peopleActions";
-import { useDispatch, useSelector } from "react-redux";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import HorizontalCard from "./HorizontalCard";
-import Loading from "../components/Loading";
+import { asyncloadpeople, removepeople } from "../store/actions/peopleActions";
+import DetailLayout from "../components/DetailLayout";
+import MediaImage from "../components/MediaImage";
+import useDetails from "../components/useDetails";
 import DropDown from "./DropDown";
+import HorizontalCard from "./HorizontalCard";
+import { imageUrl, mediaPath, mediaTitle } from "../utils/media";
 
-const Peopledetails = () => {
-  const { info } = useSelector((state) => state.people);
-  useEffect(() => {
-    // Only try to set the title if the 'info' object and its properties exist
-    if (info && info.detail && info.detail.name) {
-      document.title = `Cinevault | ${info.detail.name}`;
-    }
-  }, [info]);
-  const [category, setcategory] = useState("movie");
+const gender = { 1: "Female", 2: "Male", 3: "Non-binary" };
 
-  const Navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { id } = useParams();
+export default function Peopledetails() {
+  const { info, failure, retry } = useDetails("people", asyncloadpeople, removepeople);
+  const [category, setCategory] = useState("movie");
 
-  useEffect(() => {
-    dispatch(asyncloadpeople(id));
-    return () => {
-      dispatch(removepeople());
-    };
-  }, [id]);
-  
-  return info ? (
-    <div className="px-[15%] w-screen flex flex-col bg-[#1F1E24] h-[150vh]">
-      <nav className="h-[10vh] w-full text-zinc-100 flex gap-10 text-2xl items-center">
-        <Link
-          onClick={() => Navigate(-1)}
-          className=" hover:text-[#6556CD]  ri-arrow-left-line"
-        ></Link>
+  if (!info) return <DetailLayout failure={failure} retry={retry} />;
 
-        <Link to="/">Home</Link>
-      </nav>
+  const { detail, externalid, combinedCredits, movieCredits, tvCredits } = info;
+  const social = [
+    ["Wikidata", "ri-earth-line", "https://www.wikidata.org/wiki/", externalid.wikidata_id],
+    ["Facebook", "ri-facebook-fill", "https://www.facebook.com/", externalid.facebook_id],
+    ["Instagram", "ri-instagram-fill", "https://www.instagram.com/", externalid.instagram_id],
+    ["X", "ri-twitter-x-line", "https://www.twitter.com/", externalid.twitter_id],
+  ].filter(([, , , id]) => id);
+  const facts = [
+    ["Profession", detail.known_for_department],
+    ["Gender", gender[detail.gender]],
+    ["Birthday", detail.birthday],
+    ["Deathday", detail.deathday],
+    ["Place of Birth", detail.place_of_birth],
+    ["Also Known As", detail.also_known_as?.join(", ")],
+  ];
+  const credits = (category === "movie" ? movieCredits.cast : tvCredits.cast) ?? [];
 
-      <div className="w-full flex ">
-        <div className="w-[20%]">
-          <img
-            className="w-[40vh] h-[40vh] object-cover shadow-[8px_17px_38px_2px_rgba(0,0,0,.5)] "
-            src={`https://image.tmdb.org/t/p/original/${info.detail.profile_path})`}
-            alt=""
+  return (
+    <DetailLayout>
+      <div className="mx-auto grid max-w-7xl items-start gap-x-8 gap-y-5 md:grid-cols-[minmax(11rem,25%)_minmax(0,1fr)] lg:gap-x-12">
+        <h1 className="text-3xl leading-tight font-black text-white wrap-anywhere sm:text-4xl md:col-start-2 md:row-start-1 lg:text-5xl">
+          {detail.name}
+        </h1>
+
+        <aside className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">
+          <MediaImage
+            src={imageUrl(detail.profile_path, "w342")}
+            width="342"
+            height="513"
+            className="aspect-[2/3] w-36 rounded-lg bg-zinc-800 object-cover shadow-xl shadow-black/30 sm:w-44 md:w-full"
           />
-          <hr className="mt-10 " />
-          <div className="text-2xl text-white flex gap-x-5">
-            <a
-              target="_blank"
-              href={`https://www.wikidata.org/wiki/${info.externalid.wikidata_id}`}
-            >
-              <i className="ri-earth-line"></i>
-            </a>
+          {social.length > 0 && (
+            <nav aria-label="External profiles" className="mt-3 flex flex-wrap gap-1 border-b border-white/15 pb-3">
+              {social.map(([label, icon, url, id]) => (
+                <a key={label} href={url + id} target="_blank" rel="noreferrer" aria-label={label} className="icon-button">
+                  <i className={`${icon} text-xl`} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+          )}
+          <section className="mt-5">
+            <h2 className="text-xl font-semibold text-zinc-200">Personal Info</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm wrap-anywhere md:grid-cols-1 md:text-base">
+              {facts.map(([label, value], index) => (
+                <div key={label} className={index >= 4 ? "col-span-full" : undefined}>
+                  <dt className="font-semibold text-zinc-200">{label}</dt>
+                  <dd className="mt-0.5 text-zinc-300">{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </aside>
 
-            <a
-              target="_blank"
-              href={`https://facebook.com/${info.externalid.facebook_id}`}
-            >
-              <i className="ri-facebook-fill"></i>
-            </a>
+        <div className="min-w-0 space-y-7 md:col-start-2 md:row-start-2">
+          <section>
+            <h2 className="text-xl font-semibold text-zinc-200">Overview</h2>
+            <p className="mt-2 max-w-prose leading-relaxed whitespace-pre-line text-zinc-300 wrap-anywhere">
+              {detail.biography || "No biography available."}
+            </p>
+          </section>
 
-            <a
-              target="_blank"
-              href={`https://www.instagram.com/${info.externalid.instagram_id}`}
-            >
-              <i className="ri-instagram-fill"></i>
-            </a>
-            <a
-              target="_blank"
-              href={`https://www.twitter.com/${info.externalid.twitter_id}`}
-            >
-              <i className="ri-twitter-x-line"></i>
-            </a>
-          </div>
-          <h1 className="text-2xl text-zinc-400 font-semibold my-5">
-            Personal Info
-          </h1>
-          <h1 className="text-lg text-zinc-400 font-semibold ">Profession</h1>
-          <h1 className=" text-zinc-400">{info.detail.known_for_department}</h1>
+          <HorizontalCard title="Known For" data={combinedCredits.cast} emptyMessage="No credits available." />
 
-          <h1 className="text-lg text-zinc-400 font-semibold mt-3">Gender</h1>
-          <h1 className=" text-zinc-400">
-            {info.detail.gender === 2 ? "Male" : "Female"}
-          </h1>
-
-          <h1 className="text-lg text-zinc-400 font-semibold mt-3">Birthday</h1>
-          <h1 className=" text-zinc-400">{info.detail.birthday}</h1>
-
-          <h1 className="text-lg text-zinc-400 font-semibold mt-3">Deathday</h1>
-          <h1 className=" text-zinc-400">
-            {info.detail.deathday
-              ? info.detail.deathday
-              : "umm.... Still Alive"}
-          </h1>
-
-          <h1 className="text-lg text-zinc-400 font-semibold mt-3">
-            Place of Birth
-          </h1>
-          <h1 className=" text-zinc-400">{info.detail.place_of_birth}</h1>
-
-          <h1 className="text-lg text-zinc-400 font-semibold mt-3">
-            Also Known As
-          </h1>
-          <h1 className=" text-zinc-400">
-            {info.detail.also_known_as.join(", ")}
-          </h1>
-        </div>
-        <div className="w-[80%] ml-[5%]">
-          <h1 className=" text-zinc-400 text-6xl font-extrabold">
-            {info.detail.name}
-          </h1>
-
-          <h1 className="text-xl text-zinc-400 font-semibold my-5">Overview</h1>
-          <p className="text-zinc-400">{info.detail.biography}</p>
-
-          <h1 className="text-lg text-zinc-400 font-semibold mt-5">
-            Known For
-          </h1>
-          <HorizontalCard data={info.combinedCredits.cast} />
-          <div className="w-full flex justify-between">
-            <h1 className="text-lg text-zinc-400 font-semibold mt-5">
-              Movies and TV Shows
-            </h1>
-            <DropDown
-              title="category"
-              options={["tv", "movie"]}
-              func={(e) => setcategory(e.target.value)}
-            />
-          </div>
-          <div className="w-full h-[50vh] overflow-x-hidden overflow-y-auto shadow-xl shadow-[rgba(255,255,255,0.3)] mt-5 border-2 border-zinc-700 p-5 list-disc text-zinc-400 ">
-            {info[category + "Credits"].cast.map((c, i) => (
-              <li key={i} className="hover:text-white duration-300 cursor-pointer p-5">
-                <Link to={`/${category}/details/${c.id}`} className="">
-                  <span>
-                    {c.name || c.title || c.original_name || c.original_title}
-                  </span>
-                  <span className="block">{c.character && `Character Name : ${c.character}`}</span>
-                </Link>
-              </li>
-            ))}
-          </div>
+          <section aria-labelledby="credits-heading">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="credits-heading" className="text-xl font-semibold text-zinc-200 sm:text-2xl">Movies and TV Shows</h2>
+              <DropDown title="Credit category" options={["movie", "tv"]} value={category} onChange={setCategory} />
+            </div>
+            {credits.length > 0 ? (
+              <ul
+                aria-labelledby="credits-heading"
+                tabIndex={0}
+                className="media-rail max-h-[min(30rem,55dvh)] divide-y divide-white/10 overflow-y-auto rounded-lg border border-white/15 bg-zinc-900/50 p-1"
+              >
+                {credits.map((credit, index) => (
+                  <li key={credit.credit_id || `${credit.id}-${index}`}>
+                    <Link to={mediaPath(credit, category)} className="block min-h-11 rounded px-3 py-3 text-sm text-zinc-100 wrap-anywhere hover:bg-white/10 focus-visible:outline-offset-[-2px] sm:px-4 sm:text-base">
+                      <span className="font-semibold">{mediaTitle(credit)}</span>
+                      {credit.character && <span className="mt-0.5 block text-zinc-300">as {credit.character}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-zinc-300">No credits available for this category.</p>
+            )}
+          </section>
         </div>
       </div>
-    </div>
-  ) : (
-    <Loading />
+    </DetailLayout>
   );
-};
-
-export default Peopledetails;
+}

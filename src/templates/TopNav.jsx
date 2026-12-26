@@ -1,45 +1,132 @@
-import  { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import axios from '../utils/axios'
-import noimage from '/noimage.jpg'
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import MediaImage from "../components/MediaImage";
+import axios, { describeTmdbFailure } from "../utils/axios";
+import { imageUrl, mediaPath, mediaTitle } from "../utils/media";
 
+export default function TopNav() {
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(false);
+  const [response, setResponse] = useState(null);
+  const input = useRef(null);
+  const searchId = useId();
+  const term = query.trim();
+  const showResults = active && Boolean(term);
+  const result = response?.term === term ? response : null;
 
-const TopNav = () => {
-    const [query, setquery] = useState("")
-    const [search, setsearch] = useState(null)
-    const getSearch = async ()=>{
-        try{
-            const {data} = await axios.get(`/search/multi?query=${query}`)
-            
-            setsearch(data.results)
+  useEffect(() => {
+    if (!term) return;
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
+      try {
+        const { data } = await axios.get("/search/multi", {
+          params: { query: term },
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setResponse({ term, items: data.results.filter((item) => mediaPath(item)) });
         }
-        catch(err){
-            console.log(err)
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setResponse({ term, failure: describeTmdbFailure(error, "Search is unavailable. Try again in a moment.") });
         }
-    }
-    useEffect(()=>{
-        getSearch()
-    },[query])
-    
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [term]);
+
+  const reset = () => {
+    setQuery("");
+    setResponse(null);
+  };
+
   return (
-    <div className='w-full h-[10vh] relative flex justify-start items-center p-5 '>
-        <i className="ri-search-line text-zinc-400 text-3xl"></i>
-        <input type="text" className='w-[50%] mx-10 p-5 text-xl outline:none border:none bg-transparent text-white' placeholder='Search Anything' onChange={(e)=>setquery(e.target.value)} value={query}/>
-        {query.length > 0 && <i onClick={()=>setquery("")} className="ri-close-line text-zinc-400 text-3xl"></i>}
+    <div
+      role="search"
+      className="relative min-w-0 flex-1"
+      onFocus={() => setActive(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setActive(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          input.current.focus();
+          setActive(false);
+        }
+      }}
+    >
+      <div className="flex min-h-12 items-center gap-2 rounded-lg border border-white/12 bg-white/5 px-3 focus-within:border-[#a89bf6]">
+        <i className="ri-search-line shrink-0 text-lg text-zinc-400" aria-hidden="true" />
+        <input
+          ref={input}
+          type="search"
+          aria-label="Search movies, TV shows, and people"
+          aria-controls={showResults ? searchId : undefined}
+          placeholder="Search anything"
+          value={query}
+          onClick={() => setActive(true)}
+          onChange={(event) => {
+            if (event.target.value.trim() !== term) setResponse(null);
+            setQuery(event.target.value);
+            setActive(true);
+          }}
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-white placeholder:text-zinc-400 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            className="icon-button -mr-2"
+            onClick={() => {
+              reset();
+              input.current.focus();
+            }}
+          >
+            <i className="ri-close-line text-xl" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
-        <div className='z-[100] absolute w-[50%] rounded max-h-[50vh] bg-zinc-300  top-[100%] overflow-auto left-[5.1%] '>
-            {search?.map((s,i)=>{
-                return <Link to={`/${s.media_type || title }/details/${s.id}`} key={i} className='p-10 bg-zinc-200 w-full flex justify-start items-center border-b-2 border-zinc-100 text-zinc-400 font-semibold hover:text-black hover:bg-zinc-300 duration-300'>
-                <img className='w-[10vh] h-[15vh] object-cover rounded mr-10' src={ s.poster_path || s.profile_path ? `https://image.tmdb.org/t/p/original/${s.poster_path || s.profile_path}`:noimage} alt="" />
-                <span>{s.title || s.name || s.original_title || s.original_name}</span>
-            </Link>
-            })}
-            
-
-            
+      {showResults && (
+        <div
+          id={searchId}
+          className="absolute inset-x-0 top-full z-30 mt-2 max-h-[min(22rem,48dvh)] overflow-y-auto overscroll-contain rounded-lg border border-white/15 bg-[#292832] p-1 shadow-xl"
+        >
+          {result?.items?.length > 0 ? (
+            <ul>
+              {result.items.map((item) => (
+                <li key={mediaPath(item)}>
+                  <Link
+                    to={mediaPath(item)}
+                    onClick={() => {
+                      reset();
+                      setActive(false);
+                    }}
+                    className="flex min-h-14 items-center gap-3 rounded-md p-2 text-sm font-medium text-zinc-100 hover:bg-white/10 focus-visible:outline-offset-[-2px] sm:text-base"
+                  >
+                    <MediaImage
+                      src={imageUrl(item.poster_path || item.profile_path || item.backdrop_path, "w92")}
+                      width="36"
+                      height="54"
+                      className="aspect-[2/3] w-9 shrink-0 rounded bg-zinc-800 object-cover"
+                    />
+                    <span className="min-w-0 wrap-anywhere">{mediaTitle(item)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="px-3 py-4 text-sm text-zinc-300">
+              {result ? result.failure?.message || "No matching results." : "Searching…"}
+            </p>
+          )}
         </div>
+      )}
     </div>
-  )
+  );
 }
-
-export default TopNav

@@ -11,7 +11,7 @@ export const peopleSlice = createSlice({
         loadpeople: (state,action)=>{
             state.info=action.payload
         },
-        removepeople: (state,action)=>{
+        removepeople: (state)=>{
             state.info=null
         }
     }

@@ -1,28 +1,42 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import MediaImage from "../components/MediaImage";
+import { imageUrl, mediaPath, mediaTitle } from "../utils/media";
 
-const Card = ({ data, title }) => {
-  
+export default function Card({ data, title }) {
   return (
-    <div className=" flex flex-wrap w-full h-full px-[5%] bg-[#1F1E24]">
-      {data.map((c, i) => {
+    <ul className="poster-grid">
+      {data.map((item) => {
+        const path = mediaPath(item, title);
+        if (!path) return null;
+
         return (
-          <Link to={`/${c.media_type || title }/details/${c.id}`} className="relative w-[25vh] mr-[5%] mb-[5%]" key={i}>
-            <img
-              className="w-[40vh] h-[40vh] object-cover shadow-[8px_17px_38px_2px_rgba(0,0,0,.5)] "
-              src={`https://image.tmdb.org/t/p/original/${
-                c.backdrop_path || c.poster_path || c.profile_path
-              })`}
-              alt=""
-            />
-            <h1 className=" mt-3 text-zinc-400 text-xl font-semibold">{c.title || c.name || c.original_name || c.original_title}</h1>
-            {c.vote_average && <div className="absolute right-[-10%] bottom-[25%] rounded-full bg-yellow-600 text-white w-[5vh] h-[5vh] flex justify-center items-center">{(c.vote_average*10).toFixed()} <sup>%</sup></div>
-}
-          </Link>
+          <li key={path} className="min-w-0">
+            <Link to={path} className="group block rounded-lg">
+              <div className="relative overflow-hidden rounded-lg bg-zinc-800 shadow-lg shadow-black/25">
+                <MediaImage
+                  src={imageUrl(item.poster_path || item.profile_path || item.backdrop_path, "w342")}
+                  width="342"
+                  height="513"
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[2/3] w-full object-cover transition-[filter] group-hover:brightness-110"
+                />
+                {item.vote_average > 0 && (
+                  <span
+                    aria-label={`User score ${Math.round(item.vote_average * 10)} percent`}
+                    className="absolute bottom-2 right-2 rounded-full bg-amber-700 px-2 py-1 text-xs font-bold text-white sm:text-sm"
+                  >
+                    {Math.round(item.vote_average * 10)}%
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-2 text-sm font-semibold text-zinc-300 wrap-anywhere group-hover:text-white sm:mt-3 sm:text-base lg:text-lg">
+                {mediaTitle(item)}
+              </h2>
+            </Link>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
-};
-
-export default Card;
+}

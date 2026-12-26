@@ -1,33 +1,24 @@
-export {removepeople} from '../reducers/peopleSlice'
 import axios from "../../utils/axios";
 import { loadpeople } from "../reducers/peopleSlice";
 
-export const asyncloadpeople = (id) => async(dispatch,getState)=>{
-    try{
-        const detail = await axios.get(`/person/${id}`)
-        const externalid = await axios.get(`/person/${id}/external_ids`)
-        const combinedCredits = await axios.get(`/person/${id}/combined_credits`)
-        const tvCredits = await axios.get(`/person/${id}/tv_credits`)
-        const movieCredits = await axios.get(`/person/${id}/movie_credits`)
-       
-        
+export { removepeople } from "../reducers/peopleSlice";
 
+export const asyncloadpeople = (id, signal) => async (dispatch) => {
+  const [detail, externalid, combinedCredits, tvCredits, movieCredits] = await Promise.all([
+    axios.get(`/person/${id}`, { signal }),
+    axios.get(`/person/${id}/external_ids`, { signal }),
+    axios.get(`/person/${id}/combined_credits`, { signal }),
+    axios.get(`/person/${id}/tv_credits`, { signal }),
+    axios.get(`/person/${id}/movie_credits`, { signal }),
+  ]);
 
+  if (signal?.aborted) return;
 
-
-
-        let getdata = {
-            detail : detail.data,
-            externalid : externalid.data,
-            combinedCredits : combinedCredits.data,
-            tvCredits : tvCredits.data,
-            movieCredits : movieCredits.data,
-            
-        }
-        dispatch(loadpeople(getdata))
-
-    }
-    catch(error){
-        console.log(error)
-    }
-}
+  dispatch(loadpeople({
+    detail: detail.data,
+    externalid: externalid.data,
+    combinedCredits: combinedCredits.data,
+    tvCredits: tvCredits.data,
+    movieCredits: movieCredits.data,
+  }));
+};
