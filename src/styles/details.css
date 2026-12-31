@@ -15,7 +15,7 @@
   inset: 0;
   background:
     linear-gradient(0deg, var(--color-vault), #080f11e3 42%, #06101255 93%),
-    linear-gradient(100deg, #080f11e0 5%, #080f1188 55%, transparent);
+    linear-gradient(100deg, #080f11e0 5%, #080f11ab 55%, transparent);
 }
 .detail-nav,
 .detail-nav a,
@@ -26,9 +26,9 @@
 .detail-nav {
   flex-wrap: wrap;
   gap: 0.25rem 1.4rem;
-  margin-bottom: clamp(3.5rem, 9vw, 10rem);
+  margin-bottom: clamp(2rem, 4vw, 4.25rem);
 }
-.detail:not(:has(.backdrop)) .detail-nav {
+.detail:has(.person) .detail-nav {
   margin-bottom: 2.2rem;
 }
 .detail-nav a {
@@ -144,7 +144,7 @@ details .prose {
   }
   .detail-nav {
     gap: 0.2rem 0.85rem;
-    margin-bottom: 5rem;
+    margin-bottom: 3.5rem;
   }
   .detail-nav a {
     font-size: 0.77rem;
@@ -220,4 +220,17 @@ body:has(.backdrop) {
   .detail-nav a svg {
     display: none;
   }
+}
+
+.detail-poster[data-flight] {
+  position: relative;
+  background-size: cover;
+  transform-origin: top left;
+  z-index: 1;
+  pointer-events: none;
+}
+.detail-body > [role=status] { width: 100% }
+@media (width < 44rem) {
+  .detail-body > [role=status] { grid-column: span 2 }
+  .detail-poster[data-flight] { align-self: start }
 }

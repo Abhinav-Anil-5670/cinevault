@@ -45,7 +45,7 @@
   .backdrop {
     animation: develop var(--reveal) var(--ease-cinema);
   }
-  .detail-body,
+  .detail-poster:not([data-flight]),
   .search-results,
   dialog[open],
   .poster-grid > li:nth-child(-n + 6) {
@@ -170,5 +170,14 @@
     .mosaic[data-step] { --drift: 0% }
     [data-opening] .lead { animation: none }
     .mosaic[data-step] .preview { animation-name: arrive }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .identity h1 { animation: print-title var(--reveal) var(--ease-cinema) var(--beat) backwards }
+  .identity .eyebrow, .detail-nav a { animation: arrive var(--enter) var(--ease-cinema) }
+  .tagline, .facts { animation: rise var(--enter) var(--ease-cinema) calc(2 * var(--beat)) backwards }
+  .synopsis > :is(button,section,details) {
+    animation: rise var(--enter) var(--ease-cinema) calc(3 * var(--beat)) backwards;
   }
 }

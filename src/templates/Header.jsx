@@ -69,9 +69,11 @@ function useSpotlight(items, feature) {
     };
   }, [at, current, feature, items, step]);
 
-  const change = (direction) => setRequest(({ at }) => ({
-    at: (at + direction + items.length) % items.length, step: direction,
-  }));
+  const change = (direction) => {
+    const next = (at + direction + items.length) % items.length;
+    setRequest({ at: next, step: direction });
+    if (!canMove()) setSlide({ index: next });
+  };
   return { ...slide, change, pending: current !== at };
 }
 

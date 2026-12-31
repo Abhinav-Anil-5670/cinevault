@@ -1,3 +1,4 @@
+import { usePosterLink } from "../motion/poster";
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import MediaImage from "../components/MediaImage";
@@ -5,12 +6,14 @@ import Metadata from "../components/Metadata";
 import { imageSet, imageUrl, mediaPath, mediaTitle } from "../utils/media";
 
 export const Poster = memo(function Poster({ item, type, summary, showArt = true }) {
+  const path = mediaPath(item, type);
+  const onClick = usePosterLink(item, path);
   const portrait = item.profile_path;
   const art = portrait || item.poster_path || item.backdrop_path;
   const Heading = summary ? "h3" : "h2";
 
   return (
-    <Link to={mediaPath(item, type)} className="poster">
+    <Link to={path} onClick={onClick} className="poster">
       <div className="art">
         {showArt && (
           <MediaImage
