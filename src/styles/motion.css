@@ -1,0 +1,87 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0.35;
+    transform: scale(1.045);
+  }
+}
+@keyframes register {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feature .still,
+  .backdrop {
+    animation: develop var(--reveal) var(--ease-cinema);
+  }
+  .feature-copy,
+  .preview,
+  .detail-body,
+  .search-results,
+  dialog[open],
+  .poster-grid > li:nth-child(-n + 6) {
+    animation: rise 420ms var(--ease-cinema) backwards;
+  }
+  .spotlight span,
+  .active::after {
+    transform-origin: left;
+    animation: register 430ms var(--ease-cinema);
+  }
+  .feature-copy,
+  .preview:nth-child(2),
+  .poster-grid > li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .preview:nth-child(3),
+  .poster-grid > li:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .poster-grid > li:nth-child(n + 4):nth-child(-n + 6) {
+    animation-delay: 155ms;
+  }
+  .skeleton {
+    animation: breathe 1.4s ease-in-out 3;
+  }
+  .art img,
+  .preview .still,
+  .preview svg,
+  .primary-button svg {
+    transition: transform 480ms var(--ease-cinema);
+  }
+  @media (hover: hover) {
+    .poster:hover img,
+    .preview:hover .still {
+      transform: scale(1.04);
+    }
+    .preview:hover svg,
+    .primary-button:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (width < 40rem) {
+    :root {
+      --reveal: 380ms;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

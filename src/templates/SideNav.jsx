@@ -1,102 +1,111 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import Dialog from "../components/Dialog";
+import Icon from "../components/Icon";
+import TopNav from "./TopNav";
 
 const feeds = [
-  ["Trending", "/trending", "ri-fire-line"],
-  ["Popular", "/popular", "ri-bard-line"],
-  ["Movies", "/movie", "ri-movie-line"],
-  ["TV Shows", "/tvshows", "ri-tv-2-line"],
-  ["People", "/people", "ri-team-fill"],
+  ["Home", "/"],
+  ["Trending", "/trending"],
+  ["Popular", "/popular"],
+  ["Movies", "/movie"],
+  ["TV Shows", "/tvshows"],
+  ["People", "/people"],
 ];
 
 function Navigation({ close }) {
+  const { pathname } = useLocation();
+  const activePath = pathname.startsWith("/tv/") ? "/tvshows" : "/" + pathname.split("/")[1];
   return (
-    <>
-      <Link to="/" onClick={close} className="inline-flex min-h-11 items-center gap-2 rounded text-xl font-bold text-white xl:text-2xl">
-        <img src="/tv-fill.svg" width="24" height="24" alt="" />
-        CineVault
-      </Link>
-      <nav aria-label="New feeds" className="mt-7 space-y-2 sm:mt-9">
-        <p className="mb-3 text-lg font-semibold text-white">New Feeds</p>
-        {feeds.map(([label, path, icon]) => (
-          <NavLink
-            key={path}
-            to={path}
-            onClick={close}
-            className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-base text-zinc-300 transition-colors hover:bg-accent hover:text-white xl:px-4 xl:text-lg"
-          >
-            <i className={icon} aria-hidden="true" />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    </>
+    <nav aria-label="Main navigation">
+      {feeds.map(([label, path]) => (
+        <Link
+          key={path}
+          to={path}
+          onClick={close}
+          aria-current={path === activePath ? "page" : undefined}
+          className={path === activePath ? "active" : undefined}
+        >
+          {label}
+          <Icon name="arrow" size={17} />
+        </Link>
+      ))}
+    </nav>
   );
 }
 
-export default function SideNav({ mobile = false }) {
-  const dialog = useRef(null);
-  const trigger = useRef(null);
-  const [isOpen, setIsOpen] = useState(false);
+export default function SideNav() {
+  const [panel, setPanel] = useState(null);
+  const { key } = useLocation();
+  const close = () => setPanel(null);
+  useEffect(() => {
+    setPanel(null);
+  }, [key]);
 
   useEffect(() => {
-    if (!mobile) return;
-
-    const breakpoint = window.matchMedia("(min-width: 64rem)");
-    const closeOnDesktop = () => {
-      if (breakpoint.matches) dialog.current?.close();
+    const desktop = matchMedia("(min-width: 58rem)");
+    const resize = () => {
+      if (desktop.matches && panel === "menu") close();
     };
-    breakpoint.addEventListener("change", closeOnDesktop);
-    return () => breakpoint.removeEventListener("change", closeOnDesktop);
-  }, [mobile]);
-
-  if (!mobile) {
-    return (
-      <aside className="sticky top-0 hidden h-dvh overflow-auto border-r border-white/15 px-5 py-7 lg:block xl:px-8">
-        <Navigation />
-      </aside>
-    );
-  }
-
-  const close = () => dialog.current?.close();
+    const shortcut = (event) => {
+      if (
+        event.key === "/" &&
+        !panel &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        setPanel("search");
+      }
+    };
+    desktop.addEventListener("change", resize);
+    window.addEventListener("keydown", shortcut);
+    return () => {
+      desktop.removeEventListener("change", resize);
+      window.removeEventListener("keydown", shortcut);
+    };
+  }, [panel]);
 
   return (
-    <>
-      <button
-        ref={trigger}
-        type="button"
-        aria-label="Open navigation"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls="mobile-navigation"
-        className="icon-button -ml-1 lg:hidden"
-        onClick={() => {
-          dialog.current.showModal();
-          setIsOpen(true);
-        }}
-      >
-        <i className="ri-menu-line text-2xl" aria-hidden="true" />
-      </button>
-      <dialog
-        ref={dialog}
-        id="mobile-navigation"
-        aria-label="CineVault navigation"
-        onClose={() => {
-          setIsOpen(false);
-          trigger.current?.focus({ preventScroll: true });
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) close();
-        }}
-        className="fixed left-0 top-0 m-0 h-dvh max-h-dvh w-[min(85vw,20rem)] max-w-none bg-vault p-0 text-white backdrop:bg-black/65"
-      >
-        <div className="relative min-h-full p-5 pt-16 sm:p-7 sm:pt-16">
-          <button type="button" className="icon-button absolute right-3 top-3" onClick={close} aria-label="Close navigation">
-            <i className="ri-close-line text-2xl" aria-hidden="true" />
-          </button>
+    <header className="masthead">
+      <div className="wrap">
+        <Link className="wordmark" to="/">
+          <img src="/cinevault.svg" width="34" height="34" alt="" />
+          Cinevault
+        </Link>
+        <Navigation />
+        <button
+          className="search-trigger"
+          aria-label="Open search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="/"
+          onClick={() => setPanel("search")}
+        >
+          <Icon name="search" size={18} />
+          <span>Search</span>
+          <kbd>/</kbd>
+        </button>
+        <button
+          className="icon-button menu-trigger"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          onClick={() => setPanel("menu")}
+        >
+          <Icon name="menu" />
+        </button>
+      </div>
+      {panel === "menu" && (
+        <Dialog label="Navigation" className="drawer" onDismiss={close}>
           <Navigation close={close} />
-        </div>
-      </dialog>
-    </>
+        </Dialog>
+      )}
+      {panel === "search" && (
+        <Dialog label="Search Cinevault" className="search-panel" onDismiss={close}>
+          <TopNav close={close} />
+        </Dialog>
+      )}
+    </header>
   );
 }

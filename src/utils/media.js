@@ -12,3 +12,15 @@ export function mediaTitle(item) {
 export function imageUrl(path, size = "w500") {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : undefined;
 }
+
+export function mediaLabel(item, type) {
+  const kind = { tv: "TV Show", movie: "Movie", person: "Person", people: "Person" }[
+    item.media_type || type
+  ];
+  const year = (item.release_date || item.first_air_date)?.slice(0, 4);
+  return [item.known_for_department || kind, year].filter(Boolean).join("  ·  ");
+}
+
+export function imageSet(path, sizes) {
+  return path ? sizes.map((size) => `${imageUrl(path, "w" + size)} ${size}w`).join(", ") : undefined;
+}

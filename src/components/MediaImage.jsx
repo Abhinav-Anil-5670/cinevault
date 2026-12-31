@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useState } from "react";
 
 export default function MediaImage({ src, className, ...attributes }) {
@@ -6,7 +7,7 @@ export default function MediaImage({ src, className, ...attributes }) {
   if (!src || src === failed) {
     return (
       <div aria-hidden="true" className={`media-placeholder grid place-items-center ${className}`}>
-        <i className="ri-image-line text-2xl text-zinc-500" />
+        <Icon name="film" size={30} />
       </div>
     );
   }

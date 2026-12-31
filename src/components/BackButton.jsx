@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export default function BackButton() {
@@ -11,7 +12,7 @@ export default function BackButton() {
       className="icon-button"
       onClick={() => (location.key === "default" ? navigate("/") : navigate(-1))}
     >
-      <i className="ri-arrow-left-line text-xl" aria-hidden="true" />
+      <Icon name="left" />
     </button>
   );
 }

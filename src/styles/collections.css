@@ -1,0 +1,219 @@
+.catalog {
+  padding-top: clamp(1.6rem, 3.5vw, 4rem);
+}
+.catalog h1 {
+  font-size: clamp(3rem, 5vw, 6rem);
+}
+.catalog .section-bar {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 0;
+}
+.results-count {
+  margin-block: 1rem;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+.catalog > [role="status"]:not(p) {
+  margin-top: 3.25rem;
+}
+.collection {
+  margin-top: clamp(1.8rem, 3.1vw, 3.8rem);
+}
+.section-bar,
+.controls,
+.section-bar h2,
+.view-all,
+.metadata,
+.score {
+  display: flex;
+  align-items: center;
+}
+.section-bar,
+.controls {
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+.section-bar {
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.section-bar h2 {
+  gap: 0.75rem;
+  font-size: clamp(2.15rem, 3vw, 3.6rem);
+}
+.section-bar h2 svg,
+.score svg {
+  color: var(--color-accent);
+}
+.view-all {
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.select {
+  position: relative;
+  max-width: 100%;
+}
+.select select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 2.25rem 0.5rem 1rem;
+  appearance: none;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  background: var(--color-vault);
+}
+.select select:hover {
+  border-color: var(--color-accent);
+}
+.select svg {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-accent);
+}
+.poster-grid {
+  @apply grid grid-cols-2 gap-y-8 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6;
+  column-gap: var(--gap);
+}
+.media-rail {
+  --columns: 6;
+  display: flex;
+  overflow-x: auto;
+  gap: var(--gap);
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 5px;
+  padding: 5px 5px 1.4rem;
+  margin: -5px;
+  scrollbar-width: thin;
+  scrollbar-color: #486163 transparent;
+}
+.media-rail li {
+  flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  scroll-snap-align: start;
+}
+.poster-grid li,
+.media-rail li {
+  min-width: 0;
+}
+.poster {
+  display: block;
+}
+.art {
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  background: var(--color-surface);
+  position: relative;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff2;
+  pointer-events: none;
+}
+.poster :is(h2, h3) {
+  font-weight: 600;
+  line-height: 1.35;
+  margin-block: 0.9rem 0.4rem;
+  text-wrap: pretty;
+}
+.poster:hover,
+.poster:focus-visible {
+  color: var(--color-accent);
+}
+.poster:hover .art::after,
+.poster:focus-visible .art::after {
+  border-color: currentColor;
+}
+.metadata {
+  color: var(--color-muted);
+  font-size: 0.81rem;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+.poster .metadata {
+  justify-content: space-between;
+}
+.score {
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.poster p {
+  @apply mt-2 line-clamp-3 text-sm leading-relaxed text-muted;
+}
+@media (width < 80rem) {
+  .media-rail {
+    --columns: 5;
+  }
+}
+@media (width < 64rem) {
+  .media-rail {
+    --columns: 4;
+  }
+}
+@media (width < 48rem) {
+  .media-rail {
+    --columns: 3.25;
+  }
+}
+@media (width < 40rem) {
+  .media-rail {
+    --columns: 2.25;
+  }
+  .poster :is(h2, h3) {
+    font-size: 0.94rem;
+  }
+  .poster .metadata {
+    font-size: 0.73rem;
+  }
+  .section-bar {
+    margin-bottom: 1rem;
+  }
+  .controls {
+    gap: 0.5rem;
+  }
+  .collection .controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .section-bar h2 {
+    font-size: 1.95rem;
+  }
+  .select select {
+    padding-inline: 0.8rem 2rem;
+  }
+}
+
+@media (width < 23rem) {
+  .collection .controls {
+    gap: 0.3rem;
+  }
+  .collection .select select {
+    padding-inline: 0.5rem 1.45rem;
+    font-size: 0.8rem;
+  }
+  .collection .select svg {
+    right: 0.4rem;
+  }
+  .view-all {
+    font-size: 0.8rem;
+    gap: 0.2rem;
+  }
+}
+/* Keep the home placeholder to one row, even on the two-column layout. */
+.home .poster-grid {
+  grid-template-rows: auto;
+  grid-auto-rows: 0;
+  row-gap: 0;
+  overflow: hidden;
+}
