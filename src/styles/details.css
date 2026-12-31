@@ -84,6 +84,11 @@
   line-height: 1.75;
   color: var(--color-secondary);
 }
+.synopsis > section > .prose {
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+}
 .synopsis details {
   width: 100%;
   border-block: 1px solid var(--color-line);
