@@ -182,7 +182,7 @@
     font-size: 0.78rem;
   }
   .preview {
-    min-height: clamp(9rem, 38vw, 14rem);
+    min-height: clamp(9.5rem, 38vw, 14rem);
     padding: 0.85rem;
   }
   .preview-label h2 {

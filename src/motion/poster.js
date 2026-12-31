@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { mediaTitle } from "../utils/media";
-import { canMove } from "./lifecycle";
+import { canMove, durationMs } from "./lifecycle";
 
 // Pass only the visible card's geometry and a small preview through the router.
 // Modified clicks, new tabs, people and unloaded images keep normal Link behavior.
@@ -60,7 +60,7 @@ export function usePosterFlight(transfer) {
     const flight = node.animate(
       [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }],
       {
-        duration: parseFloat(style.getPropertyValue("--flight")),
+        duration: durationMs(style, "--flight"),
         easing: style.getPropertyValue("--ease-cinema").trim(),
       },
     );

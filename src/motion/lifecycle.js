@@ -3,6 +3,12 @@ import { useLayoutEffect, useRef } from "react";
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 export const canMove = () => !reduced.matches && !document.hidden;
 
+// Production CSS may serialize a duration in seconds. Web Animations expects ms.
+export function durationMs(style, token) {
+  const value = style.getPropertyValue(token).trim();
+  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
+}
+
 export function useMotionLifecycle(path) {
   const initial = useRef(path === "/");
   useLayoutEffect(() => {

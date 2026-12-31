@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { imageSet, imageUrl, mediaLabel, mediaPath, mediaTitle } from "../utils/media";
-import { canMove } from "../motion/lifecycle";
+import { canMove, durationMs } from "../motion/lifecycle";
 import Icon from "../components/Icon";
 import MediaImage from "../components/MediaImage";
 import Metadata from "../components/Metadata";
@@ -52,7 +52,7 @@ function useSpotlight(items, feature) {
       if (canMove() && node.animate) {
         const copy = node.querySelector(".feature-copy");
         exit = copy.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-7px)" }], {
-          duration: parseFloat(getComputedStyle(node).getPropertyValue("--beat")),
+          duration: durationMs(getComputedStyle(node), "--beat"),
           fill: "forwards",
         });
         await exit.finished.catch(() => {});
