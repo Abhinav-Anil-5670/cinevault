@@ -217,3 +217,31 @@
   row-gap: 0;
   overflow: hidden;
 }
+
+/* Share the heading track across a row, even when only one title wraps. */
+@supports (grid-template-rows: subgrid) {
+  .media-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+    grid-template-rows: repeat(4, auto);
+    row-gap: 0;
+  }
+  .media-rail > li, .media-rail .poster { grid-row: span 4 }
+  .poster-grid > li, .poster-grid .poster { grid-row: span 3 }
+  :is(.media-rail,.poster-grid) > li, .poster {
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-items: start;
+  }
+  .poster .art { width: 100% }
+}
+.poster .metadata, .art::after { transition: color var(--short), border-color var(--short) }
+.poster:is(:focus-visible,:active) .metadata { color: var(--color-ink) }
+.poster:active .art::after { border-color: var(--color-focus); background: #ffe1ae20 }
+.select:focus-within svg { color: var(--color-hover) }
+.select select:active { background: var(--color-raised) }
+@media (hover: hover) {
+  .poster:hover .metadata { color: var(--color-ink) }
+}

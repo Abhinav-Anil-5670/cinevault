@@ -204,3 +204,26 @@ dialog::backdrop {
     max-height: calc(97dvh - 8rem);
   }
 }
+
+.drawer > div { display: flex; flex-direction: column; min-height: 100% }
+.drawer-mark {
+  display: flex;
+  align-items: center;
+  margin: auto 1.2rem 0;
+  padding: 1.1rem 0 max(1.1rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  gap: .55rem;
+  font: 1.45rem/1 var(--font-display);
+  letter-spacing: .05em;
+  color: var(--color-secondary);
+}
+.masthead .wrap nav a:not(.active)::after {
+  content: "";
+  position: absolute;
+  background: var(--color-accent);
+  inset: auto 0 -1px;
+  height: 2px;
+  transform: scaleX(0);
+  transition: transform var(--enter) var(--ease-cinema);
+}
+.masthead .wrap nav a:is(:hover,:focus-visible)::after { transform: scaleX(1) }

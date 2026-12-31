@@ -6,7 +6,7 @@ import MediaImage from "../components/MediaImage";
 import useDetails from "../components/useDetails";
 import DropDown from "./DropDown";
 import HorizontalCard from "./HorizontalCard";
-import { imageUrl, mediaPath, mediaTitle } from "../utils/media";
+import { formatDate, imageUrl, mediaPath, mediaTitle } from "../utils/media";
 
 const gender = { 1: "Female", 2: "Male", 3: "Non-binary" };
 
@@ -28,8 +28,8 @@ export default function Peopledetails() {
   const facts = [
     ["Profession", detail.known_for_department],
     ["Gender", gender[detail.gender]],
-    ["Birthday", detail.birthday],
-    ["Deathday", detail.deathday],
+    ["Birthday", formatDate(detail.birthday)],
+    ["Deathday", formatDate(detail.deathday)],
     ["Place of Birth", detail.place_of_birth],
     ["Also Known As", detail.also_known_as?.join(", ")],
   ];
@@ -92,7 +92,7 @@ export default function Peopledetails() {
             {credits.map((credit, index) => (
               <li key={credit.credit_id || `${credit.id}-${index}`}>
                 <Link to={mediaPath(credit, category)}>
-                  <span>{(credit.release_date || credit.first_air_date)?.slice(0, 4) || "—"}</span>
+                  <span>{formatDate(credit.release_date || credit.first_air_date, true) || "—"}</span>
                   <strong>{mediaTitle(credit)}</strong>
                   {credit.character && <span>as {credit.character}</span>}
                 </Link>

@@ -4,7 +4,7 @@ import Loading from "./Loading";
 import { useTransfer } from "../motion/poster";
 import Trailer from "./Trailer";
 import HorizontalCard from "../templates/HorizontalCard";
-import { mediaTitle } from "../utils/media";
+import { formatDate, hasRating, mediaTitle } from "../utils/media";
 
 export default function TitleDetails({ info, failure, retry, type }) {
   const transfer = useTransfer();
@@ -13,6 +13,7 @@ export default function TitleDetails({ info, failure, retry, type }) {
   const detail = info?.detail ?? transfer.preview;
   const { externalid = {}, recommendations, similar, videos, translations } = info ?? {};
   const date = detail.release_date || detail.first_air_date;
+  const release = formatDate(date);
   const genres = detail.genres?.map(({ name }) => name).join("  /  ");
   const links = [
     { label: "Official website", href: detail.homepage },
@@ -30,7 +31,7 @@ export default function TitleDetails({ info, failure, retry, type }) {
         <div className="identity">
           <p className="eyebrow">
             {type === "movie" ? "Movie" : "TV Show"}
-            {date && `  /  ${date.slice(0, 4)}`}
+            {release && `  /  ${formatDate(date, true)}`}
           </p>
           <h1 className="display">{mediaTitle(detail)}</h1>
           {detail.tagline && <p className="tagline">{detail.tagline}</p>}
@@ -40,10 +41,10 @@ export default function TitleDetails({ info, failure, retry, type }) {
         ) : (
           <div className="synopsis">
             <div className="facts">
-              {typeof detail.vote_average === "number" && (
+              {hasRating(detail) && (
                 <strong>{Math.round(detail.vote_average * 10)}% user score</strong>
               )}
-              {date && <time dateTime={date}>{date}</time>}
+              {release && <time dateTime={date}>{release}</time>}
               {detail.runtime > 0 && <span>{detail.runtime} min</span>}
               {detail.number_of_seasons > 0 && (
                 <span>

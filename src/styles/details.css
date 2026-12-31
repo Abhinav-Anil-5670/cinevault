@@ -234,3 +234,23 @@ body:has(.backdrop) {
   .detail-body > [role=status] { grid-column: span 2 }
   .detail-poster[data-flight] { align-self: start }
 }
+
+.synopsis summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+.synopsis summary::-webkit-details-marker { display: none }
+.synopsis summary::after {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(currentColor,currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor,currentColor) center / 1.5px 100% no-repeat;
+  color: var(--color-accent);
+  transition: transform var(--enter) var(--ease-cinema);
+}
+.synopsis details[open] summary { color: var(--color-accent) }
+.synopsis details[open] summary::after { transform: rotate(45deg) }
+.cinema::backdrop { background: #010404ed }

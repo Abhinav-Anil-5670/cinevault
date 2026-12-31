@@ -99,6 +99,9 @@ export default function SideNav() {
       {panel === "menu" && (
         <Dialog label="Navigation" className="drawer" onDismiss={close}>
           <Navigation close={close} />
+          <div className="drawer-mark" aria-hidden="true">
+            <img src="/cinevault.svg" width="24" height="24" alt="" /> Cinevault
+          </div>
         </Dialog>
       )}
       {panel === "search" && (

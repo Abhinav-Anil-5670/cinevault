@@ -46,8 +46,6 @@
     animation: develop var(--reveal) var(--ease-cinema);
   }
   .detail-poster:not([data-flight]),
-  .search-results,
-  dialog[open],
   .poster-grid > li:nth-child(-n + 6) {
     animation: rise var(--enter) var(--ease-cinema) backwards;
   }
@@ -180,4 +178,29 @@
   .synopsis > :is(button,section,details) {
     animation: rise var(--enter) var(--ease-cinema) calc(3 * var(--beat)) backwards;
   }
+}
+
+@keyframes dim { from { background-color: transparent } }
+@keyframes drawer-in { from { transform: translateX(100%) } }
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--travel))) scale(.985) }
+}
+@keyframes theater-in {
+  from { opacity: 0; transform: scale(.95) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]::backdrop { animation: dim var(--enter) var(--ease-cinema) }
+  dialog.drawer[open] { animation: drawer-in var(--enter) var(--ease-cinema) }
+  .drawer nav a { animation: rise var(--enter) var(--ease-cinema) backwards }
+  .drawer nav a:nth-child(2), .search-results li:nth-child(2) { animation-delay: calc(.5 * var(--beat)) }
+  .drawer nav a:nth-child(3), .search-results li:nth-child(3) { animation-delay: var(--beat) }
+  .drawer nav a:nth-child(4) { animation-delay: calc(1.5 * var(--beat)) }
+  .drawer nav a:nth-child(5) { animation-delay: calc(2 * var(--beat)) }
+  .drawer nav a:nth-child(6) { animation-delay: calc(2.5 * var(--beat)) }
+  dialog.search-panel[open] { animation: palette-in var(--enter) var(--ease-cinema) }
+  .search-results li:nth-child(-n+3), details[open] > :not(summary) {
+    animation: arrive var(--short) var(--ease-cinema) backwards;
+  }
+  dialog.cinema[open] { animation: theater-in var(--enter) var(--ease-cinema) }
+  .cinema iframe { animation: shutter var(--reveal) var(--ease-cinema) }
 }
