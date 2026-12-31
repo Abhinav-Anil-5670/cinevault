@@ -2,6 +2,8 @@
 
 Browse films, television and people using live data from [The Movie Database](https://www.themoviedb.org). The opening spread pairs a large still with two smaller features. Use the arrows to change the lead, follow a still into its details, or press `/` to search from any route.
 
+The [cinematic release candidate report](docs/RELEASE_CANDIDATE.md) covers the visual studies, production measurements, local review gallery and remaining device checks. The [redesign report](docs/REDESIGN_REPORT.md) records the preceding milestone.
+
 ## Local setup
 
 Use Node.js 22.12+ or a current Node 24 release. The redesign was checked with Node 24.22.2. Install from the lockfile on a fresh checkout.
@@ -40,7 +42,7 @@ Collections support infinite scroll and a Load more button. Search covers all th
 - `App.jsx` owns the shared shell. The feed templates configure `Catalog`, and the two title routes share `TitleDetails`. `Header` renders the spotlight. Poster grids and horizontal collections share `Poster`. Dialog behavior is centralized in `src/components/Dialog.jsx`.
 - Tailwind theme values in `src/index.css` define the ink, teal, champagne, contrast, focus and surface colors. Component styles in `src/styles` cover navigation, the mosaic, collections and details. Inter and Bebas Neue are served locally as Latin WOFF2 subsets with their SIL Open Font Licenses in `public/fonts`. System fonts cover other scripts.
 - Below 58rem, direct search and a navigation drawer replace the wide menu. Below 50rem, the secondary stills sit in a row under the feature. Detail pages pair a compact portrait with a heading below 44rem. Collection grids range from two to six columns.
-- `motion.css` coordinates short CSS entrances, directional feedback and limited skeleton pulses. Only the first six grid entries animate. Reduced motion disables transitions, keyframes and smooth rail scrolling. No animation runtime is required.
+- `src/styles/motion.css` defines timing and movement for the opening, feature changes, dialogs and details. `src/motion/lifecycle.js` handles interruption, visibility and one-time section arrivals. `src/motion/poster.js` uses the Web Animations API to carry a loaded movie or TV poster into the next route. No animation library is required. Reduced motion disables spatial transfers, transitions, keyframes and smooth rail scrolling.
 
 ## Validation and production
 
@@ -54,10 +56,14 @@ The browser suite uses an existing Chrome and a separate Playwright Core install
 
 ```sh
 QA=/Volumes/Development/Cinevault-Redesign/qa
-TMPDIR="$QA" NODE_PATH="$QA/node_modules" node tests/browser.mjs
+export NODE_PATH="$QA/node_modules"
+# On the development Mac keep temporary browser profiles on the external drive.
+export TMPDIR=/Volumes/Development/Cinevault-Refinement/qa
+node tests/browser.mjs
+node tests/motion.mjs
 ```
 
-Set `CINEVAULT_URL` to override the preview origin. The suite intercepts proxy requests and external media. A nonempty placeholder value for `TMDB_API_KEY` at build and preview time is sufficient for those checks. Live browsing needs a real key. See [the redesign report](docs/REDESIGN_REPORT.md) for measurements and limitations.
+Set `CINEVAULT_URL` to override the preview origin. On other machines leave `TMPDIR` at its system default. The suites intercept proxy requests and external media. A nonempty placeholder value for `TMDB_API_KEY` at build and preview time is sufficient for those checks. Live browsing needs a real key. Run against a production build to exercise CSS minification and check the actual duration of poster transfers.
 
 Vite dev and preview handle `/api/tmdb` server-side. For static hosting, provide the corresponding server-side route, build with proxy mode enabled, and configure SPA history fallback. Never put a private key in client code. The legacy `VITE_AUTHORIZATION` fallback is still supported and exposes its value to the browser. Prefer the server-side route. Do not treat the preview server as production hosting.
 

@@ -1,5 +1,7 @@
 # Cinevault redesign report
 
+This report records the first redesign. See the [cinematic release candidate](RELEASE_CANDIDATE.md) for the subsequent motion pass, current measurements and release checks.
+
 ## Checkpoint and audit
 
 The clean starting point was `main` at `8f82aacc58be69f0f827bf6b8755105f47f8c444` in `Abhinav-Anil-5670/cinevault`. Local work is on `feat/cinematic-ui-overhaul`. Both original lint and production build passed. There was no test script. The original preview proxy returned real TMDB data. The existing JavaScript stack is React 19.1.1, React Router 7.7.1, Redux Toolkit 2.8.2, Axios 1.11.0, Vite 7.0.6 and Tailwind 4.1.11.
