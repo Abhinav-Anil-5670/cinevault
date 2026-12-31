@@ -41,8 +41,6 @@
     --gutter: clamp(1rem, 4.3vw, 6rem);
     --gap: clamp(0.8rem, 1.55vw, 1.8rem);
     --inset: clamp(1rem, 3vw, 3.5rem);
-    --short: 180ms;
-    --reveal: 620ms;
     --header: 5rem;
     scroll-padding-block: calc(var(--header) + 1rem) 1rem;
   }

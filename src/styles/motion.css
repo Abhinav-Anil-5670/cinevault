@@ -1,7 +1,27 @@
+:root {
+  --short: 180ms;
+  --enter: 440ms;
+  --reveal: 620ms;
+  --travel: 14px;
+  --beat: 80ms;
+  --flight: 600ms;
+}
+@media (width < 50rem) {
+  :root {
+    --enter: 300ms;
+    --reveal: 420ms;
+    --travel: 8px;
+    --beat: 46ms;
+    --flight: 390ms;
+  }
+}
+:root[data-hidden] *, :root[data-hidden] *::before, :root[data-hidden] *::after {
+  animation-play-state: paused !important;
+}
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--travel));
   }
 }
 @keyframes develop {
@@ -32,12 +52,12 @@
   .search-results,
   dialog[open],
   .poster-grid > li:nth-child(-n + 6) {
-    animation: rise 420ms var(--ease-cinema) backwards;
+    animation: rise var(--enter) var(--ease-cinema) backwards;
   }
   .spotlight span,
   .active::after {
     transform-origin: left;
-    animation: register 430ms var(--ease-cinema);
+    animation: register var(--enter) var(--ease-cinema);
   }
   .feature-copy,
   .preview:nth-child(2),
@@ -58,7 +78,7 @@
   .preview .still,
   .preview svg,
   .primary-button svg {
-    transition: transform 480ms var(--ease-cinema);
+    transition: transform var(--enter) var(--ease-cinema);
   }
   @media (hover: hover) {
     .poster:hover img,
@@ -70,10 +90,20 @@
       transform: translate(2px, -2px);
     }
   }
-  @media (width < 40rem) {
-    :root {
-      --reveal: 380ms;
-    }
+  .reel[data-arrived] .section-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -.45rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-line) 24%);
+    transform-origin: left;
+    animation: register var(--reveal) var(--ease-cinema);
+  }
+  .reel[data-arrived] h2 {
+    animation: arrive var(--enter) var(--ease-cinema);
+  }
+  .reel[data-arrived] .media-rail {
+    animation: arrive var(--reveal) var(--ease-cinema);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -85,3 +115,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes arrive {
+  from { opacity: .6; transform: translateY(var(--travel)) }
+}
+.reel .section-bar { position: relative }

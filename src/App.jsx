@@ -1,3 +1,4 @@
+import { useMotionLifecycle } from "./motion/lifecycle";
 import SideNav from "./templates/SideNav";
 import { useLayoutEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
@@ -27,6 +28,7 @@ function MissingPage() {
 
 export default function App() {
   const { pathname } = useLocation();
+  useMotionLifecycle(pathname);
 
   useLayoutEffect(() => {
     if (document.activeElement !== document.body) {

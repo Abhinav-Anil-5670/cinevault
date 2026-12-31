@@ -1,3 +1,4 @@
+import { useSectionArrival } from "../motion/lifecycle";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
@@ -12,6 +13,7 @@ export default function HorizontalCard({
   children,
   emptyMessage = "No titles available.",
 }) {
+  const section = useSectionArrival();
   const rail = useRef(null);
   const heading = useId();
   const [visibleThrough, setVisibleThrough] = useState(2);
@@ -60,7 +62,7 @@ export default function HorizontalCard({
   }
 
   return (
-    <section aria-labelledby={heading} className="min-w-0">
+    <section ref={section} aria-labelledby={heading} className="min-w-0 reel">
       <div className="section-bar">
         <h2 id={heading} className="display">
           {browse && <Icon name="trend" size={26} />}
