@@ -5,9 +5,27 @@ export default function Dialog({ label, onDismiss, children, className = "" }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
+    const viewport = window.visualViewport;
+    const fitSearch = () => {
+      dialog.style.setProperty("--available", viewport.height + "px");
+      dialog.style.setProperty("--offset", viewport.offsetTop + "px");
+    };
+    // Software keyboards can shrink only the visual viewport, leaving dvh unchanged.
+    const tracksKeyboard = Boolean(viewport && dialog.querySelector("input"));
+    if (tracksKeyboard) {
+      fitSearch();
+      viewport.addEventListener("resize", fitSearch);
+      viewport.addEventListener("scroll", fitSearch);
+    }
     dialog.showModal();
     dialog.querySelector("input")?.focus();
-    return () => dialog.close();
+    return () => {
+      if (tracksKeyboard) {
+        viewport.removeEventListener("resize", fitSearch);
+        viewport.removeEventListener("scroll", fitSearch);
+      }
+      dialog.close();
+    };
   }, []);
 
   return (

@@ -43,6 +43,7 @@ export default function TopNav({ close }) {
   }, [term, attempt]);
 
   function move(event) {
+    if (event.nativeEvent.isComposing) return;
     const links = [...event.currentTarget.querySelectorAll("a")];
     if (!links.length) return;
     const index = links.indexOf(event.target);
@@ -62,6 +63,7 @@ export default function TopNav({ close }) {
         <input
           ref={input}
           type="search"
+          enterKeyHint="search"
           aria-label="Search movies, TV shows, and people"
           placeholder="Movies, TV shows, people…"
           value={query}

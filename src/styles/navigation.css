@@ -126,8 +126,34 @@ dialog::backdrop {
   display: none;
 }
 .search-panel {
-  margin-top: min(10dvh, 6rem);
-  max-height: 86dvh;
+  --space: min(10dvh, 6rem, max(4px, calc((var(--available, 100dvh) - 32rem) / 2)));
+  --safe: max(var(--space), env(safe-area-inset-top));
+  margin-top: calc(var(--offset, 0px) + var(--safe));
+  max-height: calc(var(--available, 100dvh) - var(--safe) - max(6px, env(safe-area-inset-bottom)));
+  overflow: hidden;
+}
+.search-panel[open], .search-panel > div, .search-panel [role=search] {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.search-panel :is(.dialog-header,.search-input) { flex: none }
+.search-panel .status-message {
+  padding: 1rem;
+  overflow-y: auto;
+}
+.search-panel .dialog-header { padding-block: .35rem }
+.search-results { overscroll-behavior: contain }
+.drawer .dialog-header {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 1;
+  padding-top: max(.65rem, env(safe-area-inset-top));
+}
+.drawer nav a {
+  scroll-margin-block-start: 4rem;
+  padding-block: clamp(.55rem,2dvh,1rem);
 }
 .search-input {
   background: var(--color-vault);
@@ -196,13 +222,13 @@ dialog::backdrop {
   .masthead {
     position: static;
   }
-  .search-panel {
-    margin-top: 1dvh;
-    max-height: 98dvh;
-  }
-  .search-results {
-    max-height: calc(97dvh - 8rem);
-  }
+  .search-input input { height: 44px }
+  .search-panel .dialog-header { padding-block: 0 }
+  .drawer nav a { font-size: 1.45rem }
+  dialog.cinema { width: min(94vw, calc((90dvh - 7rem) * 16 / 9)) }
+  .cinema .dialog-header, .cinema .view-all { padding-block: 0 }
+  .cinema .dialog-header h2 { letter-spacing: .09em }
+
 }
 
 .drawer > div { display: flex; flex-direction: column; min-height: 100% }
@@ -227,3 +253,9 @@ dialog::backdrop {
   transition: transform var(--enter) var(--ease-cinema);
 }
 .masthead .wrap nav a:is(:hover,:focus-visible)::after { transform: scaleX(1) }
+@media (width < 25rem) {
+  .search-input { padding-inline: .65rem; gap: .55rem }
+  .search-results a { padding-inline: .8rem }
+  .search-panel .dialog-header { padding-inline: .8rem }
+  .drawer nav a { font-size: 1.65rem }
+}

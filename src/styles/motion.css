@@ -167,6 +167,7 @@
   @media (width < 50rem) {
     .mosaic[data-step] { --drift: 0% }
     [data-opening] .lead { animation: none }
+    .reel[data-arrived] .media-rail { animation: none }
     .mosaic[data-step] .preview { animation-name: arrive }
   }
 }
