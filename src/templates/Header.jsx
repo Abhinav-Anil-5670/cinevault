@@ -1,44 +1,142 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { imageUrl, mediaPath, mediaTitle } from "../utils/media";
+import { imageSet, imageUrl, mediaLabel, mediaPath, mediaTitle } from "../utils/media";
+import { canMove, durationMs } from "../motion/lifecycle";
+import Icon from "../components/Icon";
+import MediaImage from "../components/MediaImage";
+import Metadata from "../components/Metadata";
 
-export default function Header({ data }) {
-  const image = data.backdrop_path || data.poster_path;
-  const path = mediaPath(data);
-  const date = data.release_date || data.first_air_date;
-  const type = { tv: "TV", movie: "Movie", person: "Person" }[data.media_type];
+const number = (index) => String(index + 1).padStart(2, "0");
+
+function still(item, lead = false) {
+  const path = item.backdrop_path || item.poster_path;
+  return {
+    sizes: lead ? "(min-width: 800px) 65vw, 100vw" : "(min-width: 800px) 28vw, 48vw",
+    srcSet: imageSet(path, lead ? [780, 1280] : [300, 780]),
+    src: imageUrl(path, "w780"),
+  };
+}
+
+function useSpotlight(items, feature) {
+  const [request, setRequest] = useState({ at: 0, step: 1 });
+  const [slide, setSlide] = useState({ index: 0 });
+  const { at, step } = request;
+  const current = slide.index;
+
+  useEffect(() => {
+    if (current === at) return;
+    let stale = false;
+    let exit;
+    let timeout;
+    const image = new Image();
+    const source = still(items[at], true);
+
+    async function prepare() {
+      // Keep the current title, destination and art together until the next still is ready.
+      if (source.src) {
+        image.sizes = source.sizes;
+        image.srcset = source.srcSet;
+        image.src = source.src;
+        try {
+          await Promise.race([
+            image.decode(),
+            new Promise(resolve => { timeout = window.setTimeout(resolve, 2500); }),
+          ]);
+        } catch {
+          // An unavailable still uses MediaImage's fallback. The title remains navigable.
+        }
+      }
+      if (stale) return;
+      const node = feature.current;
+      const previous = node.querySelector("img.lead")?.currentSrc;
+      if (canMove() && node.animate) {
+        const copy = node.querySelector(".feature-copy");
+        exit = copy.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-7px)" }], {
+          duration: durationMs(getComputedStyle(node), "--beat"),
+          fill: "forwards",
+        });
+        await exit.finished.catch(() => {});
+      }
+      if (!stale) setSlide({ index: at, previous: canMove() ? previous : null, step });
+    }
+    prepare();
+    return () => {
+      stale = true;
+      window.clearTimeout(timeout);
+      exit?.cancel();
+      image.removeAttribute("srcset");
+      image.removeAttribute("src");
+    };
+  }, [at, current, feature, items, step]);
+
+  const change = (direction) => {
+    const next = (at + direction + items.length) % items.length;
+    setRequest({ at: next, step: direction });
+    if (!canMove()) setSlide({ index: next });
+  };
+  return { ...slide, change, pending: current !== at };
+}
+
+export default function Header({ items }) {
+  const feature = useRef(null);
+  const { index, change, previous, pending, step } = useSpotlight(items, feature);
+  const item = items[index];
+  const title = mediaTitle(item);
+  const count = items.length;
+  const previews = [1, 2].slice(0, count - 1).map((offset) => (index + offset) % count);
 
   return (
-    <section aria-label="Featured title" className="hero-height relative isolate flex items-end bg-zinc-900">
-      {image && (
-        <img
-          src={imageUrl(image, "w780")}
-          srcSet={`${imageUrl(image, "w780")} 780w, ${imageUrl(image, "w1280")} 1280w, ${imageUrl(image, "original")} 1920w`}
-          sizes="(min-width: 1024px) 80vw, 100vw"
-          alt=""
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_25%]"
-        />
-      )}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/65 to-black/15" />
-      <div className="page-gutter w-full py-6 sm:py-9 lg:py-12">
-        <h1 className="max-w-4xl text-3xl leading-tight font-black text-white wrap-anywhere sm:text-4xl lg:text-5xl">
-          {mediaTitle(data)}
-        </h1>
-        {data.overview && (
-          <p className="mt-3 line-clamp-3 max-w-2xl text-sm leading-relaxed text-zinc-100 sm:text-base">
-            {data.overview}
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-200">
-          {date && <span><i className="ri-calendar-line mr-1 text-yellow-400" aria-hidden="true" /> {date}</span>}
-          {type && <span><i className="ri-dvd-line mr-1 text-yellow-400" aria-hidden="true" /> {type}</span>}
+    <section aria-label="Featured titles" className={`mosaic tiles-${previews.length}`} data-step={step}>
+      <article ref={feature} className="feature">
+        <div className="exposure" key={mediaPath(item)}>
+          {previous && <img className="still outgoing" src={previous} alt="" />}
+          <MediaImage className="still lead" {...still(item, true)} fetchPriority="high" />
         </div>
-        {path && (
-          <Link to={path} className="primary-button mt-4">
-            View details <i className="ri-arrow-right-line" aria-hidden="true" />
+        <div className="eyebrow spotlight">
+          <span /> In the spotlight
+          <div className="frames" aria-hidden="true">
+            {items.map((entry, i) => <i key={mediaPath(entry)} className={i === index ? "selected" : ""} />)}
+          </div>
+        </div>
+        <div className="feature-body" aria-live="polite" aria-atomic="true" aria-busy={pending}>
+          <div key={mediaPath(item)} className="feature-copy">
+            <Metadata item={item} />
+            <h1 className={`display ${title.length > 32 ? "long" : ""}`}>{title}</h1>
+            {item.overview && <p>{item.overview}</p>}
+          </div>
+        </div>
+        <div className="feature-actions">
+          <Link to={mediaPath(item)} className="primary-button">
+            View details <Icon name="arrow" size={17} />
           </Link>
-        )}
-      </div>
+          {count > 1 && (
+            <div className="pager">
+              <span className="counter">
+                {number(index)} <span>/</span> {number(count - 1)}
+              </span>
+              <button className="icon-button" aria-label="Previous feature" onClick={() => change(-1)}>
+                <Icon name="left" />
+              </button>
+              <button className="icon-button" aria-label="Next feature" onClick={() => change(1)}>
+                <Icon name="right" />
+              </button>
+            </div>
+          )}
+        </div>
+      </article>
+      {previews.map((i, slot) => (
+        <Link key={slot + mediaPath(items[i])} to={mediaPath(items[i])} className="preview">
+          <MediaImage className="still" {...still(items[i])} />
+          <b className="frame-index" aria-hidden="true">{number(i)}</b>
+          <div className="preview-label">
+            <div>
+              <span>{mediaLabel(items[i])}</span>
+              <h2 className="display">{mediaTitle(items[i])}</h2>
+            </div>
+            <Icon name="arrow" />
+          </div>
+        </Link>
+      ))}
     </section>
   );
 }

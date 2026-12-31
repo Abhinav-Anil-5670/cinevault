@@ -1,0 +1,207 @@
+:root {
+  --short: 180ms;
+  --enter: 440ms;
+  --reveal: 620ms;
+  --travel: 14px;
+  --beat: 80ms;
+  --flight: 600ms;
+}
+@media (width < 50rem) {
+  :root {
+    --enter: 300ms;
+    --reveal: 420ms;
+    --travel: 8px;
+    --beat: 46ms;
+    --flight: 390ms;
+  }
+}
+:root[data-hidden] *, :root[data-hidden] *::before, :root[data-hidden] *::after {
+  animation-play-state: paused !important;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--travel));
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0.35;
+    transform: scale(1.045);
+  }
+}
+@keyframes register {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop {
+    animation: develop var(--reveal) var(--ease-cinema);
+  }
+  .detail-poster:not([data-flight]),
+  .poster-grid > li:nth-child(-n + 6) {
+    animation: rise var(--enter) var(--ease-cinema) backwards;
+  }
+  .spotlight span,
+  .active::after {
+    transform-origin: left;
+    animation: register var(--enter) var(--ease-cinema);
+  }
+  .poster-grid > li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .poster-grid > li:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .poster-grid > li:nth-child(n + 4):nth-child(-n + 6) {
+    animation-delay: 155ms;
+  }
+  .skeleton {
+    animation: breathe 1.4s ease-in-out 3;
+  }
+  .art img,
+  .preview .still,
+  .preview svg,
+  .primary-button svg {
+    transition: transform var(--enter) var(--ease-cinema);
+  }
+  @media (hover: hover) {
+    .poster:hover img,
+    .preview:hover .still {
+      transform: scale(1.04);
+    }
+    .preview:hover svg,
+    .primary-button:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+  .reel[data-arrived] .section-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -.45rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-line) 24%);
+    transform-origin: left;
+    animation: register var(--reveal) var(--ease-cinema);
+  }
+  .reel[data-arrived] h2 {
+    animation: arrive var(--enter) var(--ease-cinema);
+  }
+  .reel[data-arrived] .media-rail {
+    animation: arrive var(--reveal) var(--ease-cinema);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes arrive {
+  from { opacity: .6; transform: translateY(var(--travel)) }
+}
+.reel .section-bar { position: relative }
+
+@keyframes shutter {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes opening-settle {
+  from { opacity: .25; transform: translateY(var(--travel)) }
+}
+@keyframes print-title {
+  from { opacity: 0; transform: translateY(.32em); clip-path: inset(0 0 70% 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes incoming {
+  from { opacity: 0; transform: translateX(var(--drift)) scale(1.055) }
+}
+@keyframes outgoing {
+  to { transform: translateX(calc(-1 * var(--drift))) scale(1.04); opacity: 0 }
+}
+.outgoing { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .mosaic[data-step] { --drift: 2% }
+  .mosaic[data-step="-1"] { --drift: -2% }
+  .mosaic[data-step] .lead { animation: incoming var(--reveal) var(--ease-cinema) }
+  .mosaic[data-step] .outgoing {
+    opacity: 1;
+    animation: outgoing var(--reveal) var(--ease-cinema) forwards;
+  }
+  .mosaic[data-step] .feature-copy h1 { animation: print-title var(--enter) var(--ease-cinema) }
+  .mosaic[data-step] :is(.metadata,.feature-copy p,.preview-label) {
+    animation: rise var(--enter) var(--ease-cinema) var(--beat) backwards;
+  }
+  .mosaic[data-step] .preview { animation: develop var(--enter) var(--ease-cinema) }
+  [data-opening] .wordmark,
+  [data-opening] .masthead .wrap nav,
+  [data-opening] .search-trigger { animation: arrive var(--enter) var(--ease-cinema) }
+  [data-opening] .masthead .wrap nav { animation-delay: var(--beat) }
+  [data-opening] .exposure { animation: shutter var(--reveal) var(--ease-cinema) }
+  [data-opening] .lead { animation: develop var(--reveal) var(--ease-cinema) }
+  [data-opening] .mosaic[aria-label] .preview {
+    animation: shutter var(--reveal) var(--ease-cinema) calc(2 * var(--beat)) backwards;
+  }
+  [data-opening] .mosaic[aria-label] .preview:nth-child(3) { animation-delay: calc(4 * var(--beat)) }
+  [data-opening] .feature-copy h1 {
+    animation: print-title var(--reveal) var(--ease-cinema) calc(3 * var(--beat)) backwards;
+  }
+  [data-opening] :is(.feature-copy p,.feature .metadata,.preview-label) {
+    animation: rise var(--enter) var(--ease-cinema) calc(5 * var(--beat)) backwards;
+  }
+  [data-opening] .feature-actions {
+    animation: opening-settle var(--enter) var(--ease-cinema) calc(7 * var(--beat)) backwards;
+  }
+  .frames .selected { animation: register var(--enter) var(--ease-cinema) }
+  @media (width < 50rem) {
+    .mosaic[data-step] { --drift: 0% }
+    [data-opening] .lead { animation: none }
+    .reel[data-arrived] .media-rail { animation: none }
+    .mosaic[data-step] .preview { animation-name: arrive }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .identity h1 { animation: print-title var(--reveal) var(--ease-cinema) var(--beat) backwards }
+  .identity .eyebrow, .detail-nav a { animation: arrive var(--enter) var(--ease-cinema) }
+  .tagline, .facts { animation: rise var(--enter) var(--ease-cinema) calc(2 * var(--beat)) backwards }
+  .synopsis > :is(button,section,details) {
+    animation: rise var(--enter) var(--ease-cinema) calc(3 * var(--beat)) backwards;
+  }
+}
+
+@keyframes dim { from { background-color: transparent } }
+@keyframes drawer-in { from { transform: translateX(100%) } }
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--travel))) scale(.985) }
+}
+@keyframes theater-in {
+  from { opacity: 0; transform: scale(.95) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]::backdrop { animation: dim var(--enter) var(--ease-cinema) }
+  dialog.drawer[open] { animation: drawer-in var(--enter) var(--ease-cinema) }
+  .drawer nav a { animation: rise var(--enter) var(--ease-cinema) backwards }
+  .drawer nav a:nth-child(2), .search-results li:nth-child(2) { animation-delay: calc(.5 * var(--beat)) }
+  .drawer nav a:nth-child(3), .search-results li:nth-child(3) { animation-delay: var(--beat) }
+  .drawer nav a:nth-child(4) { animation-delay: calc(1.5 * var(--beat)) }
+  .drawer nav a:nth-child(5) { animation-delay: calc(2 * var(--beat)) }
+  .drawer nav a:nth-child(6) { animation-delay: calc(2.5 * var(--beat)) }
+  dialog.search-panel[open] { animation: palette-in var(--enter) var(--ease-cinema) }
+  .search-results li:nth-child(-n+3), details[open] > :not(summary) {
+    animation: arrive var(--short) var(--ease-cinema) backwards;
+  }
+  dialog.cinema[open] { animation: theater-in var(--enter) var(--ease-cinema) }
+  .cinema iframe { animation: shutter var(--reveal) var(--ease-cinema) }
+}
