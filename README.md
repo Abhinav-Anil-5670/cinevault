@@ -24,7 +24,7 @@
 
 ## What you can do
 
-- **Discover titles.** Move through the featured titles at your own pace. Browse trending and popular titles, filter by category, or explore movies that are now playing and series that are currently airing.
+- **Discover titles.** Featured titles advance automatically, with pause and arrow controls. Browse trending and popular titles, filter by category, or explore movies that are now playing and series that are currently airing.
 - **Search across movies, TV and people.** Press <kbd>/</kbd> to open search, use the arrow keys to move through results and press Enter to open one.
 - **Explore the details.** Read overviews and biographies, check ratings and credits, follow related titles, and open YouTube trailers when available.
 

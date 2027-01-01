@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { imageSet, imageUrl, mediaLabel, mediaPath, mediaTitle } from "../utils/media";
 import { canMove, durationMs } from "../motion/lifecycle";
+import { SPOTLIGHT_INTERVAL_MS, useSpotlightPlayback } from "../motion/spotlight";
 import Icon from "../components/Icon";
 import MediaImage from "../components/MediaImage";
 import Metadata from "../components/Metadata";
@@ -19,6 +20,7 @@ function still(item, lead = false) {
 
 function useSpotlight(items, feature) {
   const [request, setRequest] = useState({ at: 0, step: 1 });
+  const requestedIndex = useRef(0);
   const [slide, setSlide] = useState({ index: 0 });
   const { at, step } = request;
   const current = slide.index;
@@ -69,24 +71,36 @@ function useSpotlight(items, feature) {
     };
   }, [at, current, feature, items, step]);
 
-  const change = (direction) => {
-    const next = (at + direction + items.length) % items.length;
-    setRequest({ at: next, step: direction });
+  const count = items.length;
+  const change = useCallback((direction, automatic = false) => {
+    const next = (requestedIndex.current + direction + count) % count;
+    requestedIndex.current = next;
+    setRequest({ at: next, step: direction, automatic });
     if (!canMove()) setSlide({ index: next });
-  };
-  return { ...slide, change, pending: current !== at };
+  }, [count]);
+  return { ...slide, change, request, pending: current !== at };
 }
 
-export default function Header({ items }) {
+export default function Header({ items, interval = SPOTLIGHT_INTERVAL_MS }) {
+  if (!items.length) return null;
+  return <Spotlight key={JSON.stringify(items.map(item => mediaPath(item)))} items={items} interval={interval} />;
+}
+
+function Spotlight({ items, interval }) {
+  const carousel = useRef(null);
   const feature = useRef(null);
-  const { index, change, previous, pending, step } = useSpotlight(items, feature);
+  const { index, change, previous, pending, request, step } = useSpotlight(items, feature);
   const item = items[index];
   const title = mediaTitle(item);
   const count = items.length;
+  const playback = useSpotlightPlayback({
+    carousel, enabled: count > 1, pending, request, interval, advance: change,
+  });
   const previews = [1, 2].slice(0, count - 1).map((offset) => (index + offset) % count);
 
   return (
-    <section aria-label="Featured titles" className={`mosaic tiles-${previews.length}`} data-step={step}>
+    <section ref={carousel} aria-label="Featured titles" className={`mosaic tiles-${previews.length}`}
+      data-step={step} {...playback.interactions}>
       <article ref={feature} className="feature">
         <div className="exposure" key={mediaPath(item)}>
           {previous && <img className="still outgoing" src={previous} alt="" />}
@@ -94,11 +108,18 @@ export default function Header({ items }) {
         </div>
         <div className="eyebrow spotlight">
           <span /> In the spotlight
-          <div className="frames" aria-hidden="true">
+          <div ref={playback.frames} className="frames" aria-hidden="true">
             {items.map((entry, i) => <i key={mediaPath(entry)} className={i === index ? "selected" : ""} />)}
           </div>
+          {count > 1 && (
+            <button type="button" className="icon-button spotlight-playback"
+              aria-label={playback.playing ? "Pause spotlight" : "Play spotlight"} onClick={playback.toggle}>
+              <Icon name={playback.playing ? "pause" : "play"} size={16} />
+            </button>
+          )}
         </div>
-        <div className="feature-body" aria-live="polite" aria-atomic="true" aria-busy={pending}>
+        <div className="feature-body" aria-live={playback.running || (pending && request.automatic) ? "off" : "polite"}
+          aria-atomic="true" aria-busy={pending}>
           <div key={mediaPath(item)} className="feature-copy">
             <Metadata item={item} />
             <h1 className={`display ${title.length > 32 ? "long" : ""}`}>{title}</h1>

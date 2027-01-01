@@ -7,6 +7,7 @@ const paths = {
   menu: "M2 6h20M8 12h14M2 18h20",
   search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6",
   play: "M6 3v18l14-9Z",
+  pause: "M9 5v14m6-14v14",
   star: "m12 2 3 6.4 7 1-5 4.9 1.2 7L12 18l-6.2 3.3L7 14.3 2 9.4l7-1Z",
   trend: "m2 18 7-7 4 4 9-10M15 5h7v7",
   film: "M2 3h20v18H2zM6 3v18M18 3v18M2 9h4m12 0h4M2 15h4m12 0h4",

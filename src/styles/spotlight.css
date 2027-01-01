@@ -51,12 +51,23 @@
     linear-gradient(105deg, #031012bf, transparent 78%);
 }
 .spotlight {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.8rem;
   margin-bottom: auto;
   color: #ffe2aa;
   text-shadow: 0 1px 5px #000;
+}
+.spotlight:has(.spotlight-playback) {
+  padding-right: 44px;
+}
+.spotlight-playback {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  transform: translateY(-50%);
+  border-color: transparent;
 }
 .spotlight span {
   display: inline-block;
@@ -259,8 +270,19 @@
   transition: background-color var(--short);
 }
 .frames .selected {
-  background: var(--color-accent);
+  background: #ffe2aa59;
   transform: scaleY(1.6);
+}
+.frames .selected::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.tiles-0 .frames .selected::after {
+  transform: none;
 }
 .frame-index {
   position: absolute;
